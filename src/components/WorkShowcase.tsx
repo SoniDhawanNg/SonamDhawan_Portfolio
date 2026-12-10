@@ -1,25 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink, Layers } from 'lucide-react';
 import {
   PROJECT_CATEGORIES,
   PROJECTS,
   ProjectCaseStudy,
   ProjectCategory,
 } from '../data/portfolioData';
-import { ProjectPreview } from './ProjectPreviews';
 
 interface WorkShowcaseProps {
-  onSelectProject: (project: ProjectCaseStudy) => void;
+  onOpenCaseStudy: (project: ProjectCaseStudy, focusSection?: 'overview' | 'prototype') => void;
 }
-
-const PREVIEW_BACKDROPS: Record<ProjectCaseStudy['previewType'], string> = {
-  fsc: 'bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/20',
-  yokogawa: 'bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950',
-  expedia: 'bg-gradient-to-br from-blue-500/20 via-indigo-500/15 to-amber-500/20',
-  slds: 'bg-gradient-to-br from-sky-500/20 via-blue-600/15 to-indigo-500/20',
-  'samsung-hp': 'bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-rose-500/15',
-  'n8n-genai': 'bg-gradient-to-br from-indigo-600/20 via-violet-600/15 to-emerald-500/20',
-};
 
 const CLIENT_ACCENT_TEXT: Record<ProjectCaseStudy['previewType'], string> = {
   fsc: 'text-emerald-700',
@@ -30,8 +20,9 @@ const CLIENT_ACCENT_TEXT: Record<ProjectCaseStudy['previewType'], string> = {
   'n8n-genai': 'text-indigo-700',
 };
 
-export const WorkShowcase: React.FC<WorkShowcaseProps> = ({ onSelectProject }) => {
+export const WorkShowcase: React.FC<WorkShowcaseProps> = ({ onOpenCaseStudy }) => {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All Work');
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const filteredProjects =
     activeCategory === 'All Work'
@@ -65,9 +56,9 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({ onSelectProject }) =
               Enterprise products built from user research to production code
             </h2>
             <p className="mt-3 text-sm md:text-base text-slate-600 leading-relaxed">
-              Interactive representative project demos across FSC, Yokogawa, Expedia Group,
-              BlueStar, Samsung, and HP. Click any showcase to inspect the UX architecture and
-              live UI prototype.
+              Representative project showcases across FSC, Yokogawa, Expedia Group, BlueStar,
+              Samsung, and HP. Select any project to read the full case study or launch its Figma
+              prototype.
             </p>
           </div>
 
@@ -117,38 +108,53 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({ onSelectProject }) =
                   ? 'md:col-span-2 lg:col-span-3'
                   : 'col-span-1';
 
+              const imageFailed = !!failedImages[project.id];
+
               return (
                 <article
                   key={project.id}
                   className={`${spanClasses} group rounded-2xl border border-slate-200/90 bg-white shadow-sm hover:shadow-xl hover:shadow-slate-900/5 hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectProject(project)}
-                    className={`w-full h-full text-left p-5 sm:p-6 flex flex-col justify-between gap-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#2563EB] ${
+                  <div
+                    className={`w-full h-full p-5 sm:p-6 flex flex-col justify-between gap-6 ${
                       isWideClosingBento ? 'lg:grid lg:grid-cols-12 lg:items-center lg:gap-8' : ''
                     }`}
                   >
-                    {/* Vibrant Studio Gradient Stage for Preview */}
-                    <div
+                    {/* Showcase Project Image (Clicks through to Case Study Page) */}
+                    <a
+                      href={`#case-study/${project.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenCaseStudy(project, 'overview');
+                      }}
+                      aria-label={`Read full case study: ${project.title}`}
                       className={`${
                         isWideClosingBento ? 'lg:col-span-6 lg:order-2' : 'w-full'
-                      } ${
-                        isLeadBento ? 'min-h-[265px]' : 'min-h-[235px]'
-                      } rounded-xl p-3.5 sm:p-4 flex items-stretch ${
-                        PREVIEW_BACKDROPS[project.previewType]
-                      }`}
+                      } block relative aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]`}
                     >
-                      <div className="w-full rounded-xl shadow-md transition-transform duration-200 group-hover:scale-[1.01]">
-                        <ProjectPreview type={project.previewType} interactive={false} />
-                      </div>
-                    </div>
+                      {!imageFailed ? (
+                        <img
+                          src={project.imagePath}
+                          alt={project.imageAlt}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [project.id]: true }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-50 p-6 text-center">
+                          <Layers className="w-7 h-7 text-indigo-500 mb-2" aria-hidden="true" />
+                          <p className="text-xs font-semibold text-slate-800">{project.client}</p>
+                        </div>
+                      )}
+                    </a>
 
-                    {/* Text Content */}
+                    {/* Card Details + Single Primary CTA Button */}
                     <div
                       className={`${
                         isWideClosingBento ? 'lg:col-span-6 lg:order-1' : ''
-                      } flex flex-col justify-between gap-4 flex-1`}
+                      } flex flex-col justify-between gap-5 flex-1`}
                     >
                       <div>
                         {/* Unboxed Metadata Kicker */}
@@ -164,37 +170,43 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({ onSelectProject }) =
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{project.category}</span>
-                          {project.isDemoPlaceholder && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="text-[#2563EB] font-medium">Interactive Demo</span>
-                            </>
-                          )}
                         </div>
 
-                        <h3 className="font-display text-xl md:text-2xl font-bold tracking-tight text-slate-900 group-hover:text-[#2563EB] transition-colors">
-                          {project.title}
-                        </h3>
+                        <a
+                          href={`#case-study/${project.id}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onOpenCaseStudy(project, 'overview');
+                          }}
+                          className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                        >
+                          <h3 className="font-display text-xl md:text-2xl font-bold tracking-tight text-slate-900 group-hover:text-[#2563EB] transition-colors">
+                            {project.title}
+                          </h3>
+                        </a>
 
                         <p className="mt-2.5 text-sm text-slate-600 leading-relaxed line-clamp-3">
                           {project.summary}
                         </p>
                       </div>
 
-                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
-                        <p className="text-xs font-medium text-slate-500 truncate">
-                          {project.stack.slice(0, 4).join(' · ')}
+                      <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                        <p className="text-xs font-medium text-slate-500 truncate max-w-[200px] sm:max-w-[240px]">
+                          {project.stack.slice(0, 3).join(' · ')}
                         </p>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 group-hover:text-[#2563EB] whitespace-nowrap shrink-0">
-                          Inspect Case Study
-                          <ArrowUpRight
-                            className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            aria-hidden="true"
-                          />
-                        </span>
+
+                        {/* Single CTA Button for Open Figma Prototype */}
+                        <button
+                          type="button"
+                          onClick={() => onOpenCaseStudy(project, 'prototype')}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:from-[#1D4ED8] hover:to-[#4338CA] rounded-lg shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                        >
+                          Open Figma Prototype
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
-                  </button>
+                  </div>
                 </article>
               );
             })}

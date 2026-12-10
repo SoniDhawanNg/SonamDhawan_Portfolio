@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { Copy, Check, Mail, ArrowUp, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
-export const ContactFooter: React.FC = () => {
+interface ContactFooterProps {
+  onNavigateSection?: (sectionId: string) => void;
+}
+
+export const ContactFooter: React.FC<ContactFooterProps> = ({ onNavigateSection }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -262,17 +266,48 @@ export const ContactFooter: React.FC = () => {
           </p>
 
           <div className="flex items-center gap-6">
-            <a href="#work" className="hover:text-white transition-colors">
+            <a
+              href="#work"
+              onClick={(e) => {
+                if (onNavigateSection) {
+                  e.preventDefault();
+                  onNavigateSection('work');
+                }
+              }}
+              className="hover:text-white transition-colors"
+            >
               Work
             </a>
-            <a href="#competencies" className="hover:text-white transition-colors">
+            <a
+              href="#competencies"
+              onClick={(e) => {
+                if (onNavigateSection) {
+                  e.preventDefault();
+                  onNavigateSection('competencies');
+                }
+              }}
+              className="hover:text-white transition-colors"
+            >
               Competencies
             </a>
-            <a href="#experience" className="hover:text-white transition-colors">
+            <a
+              href="#experience"
+              onClick={(e) => {
+                if (onNavigateSection) {
+                  e.preventDefault();
+                  onNavigateSection('experience');
+                }
+              }}
+              className="hover:text-white transition-colors"
+            >
               Experience
             </a>
             <a
               href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="inline-flex items-center gap-1 text-slate-200 hover:text-white font-medium transition-colors"
             >
               Back to top

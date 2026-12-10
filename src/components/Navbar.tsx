@@ -4,20 +4,25 @@ import { PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
   onContactClick: () => void;
+  onNavigateSection?: (sectionId: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onContactClick, onNavigateSection }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { label: 'Work', href: '#work' },
-    { label: 'Competencies', href: '#competencies' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Work', href: '#work', id: 'work' },
+    { label: 'Competencies', href: '#competencies', id: 'competencies' },
+    { label: 'Experience', href: '#experience', id: 'experience' },
+    { label: 'Contact', href: '#contact', id: 'contact' },
   ];
 
-  const handleLinkClick = () => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
     setMobileOpen(false);
+    if (onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(sectionId);
+    }
   };
 
   return (
@@ -26,6 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
         {/* Zone 1: Single-element Brand Wordmark */}
         <a
           href="#top"
+          onClick={(e) => handleLinkClick(e, 'top')}
           className="font-display text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8]"
         >
           {PROFILE.name}
@@ -40,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => handleLinkClick(e, link.id)}
               className="whitespace-nowrap shrink-0 py-1 hover:text-white transition-colors underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8]"
             >
               {link.label}
@@ -77,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
             <a
               key={link.href}
               href={link.href}
-              onClick={handleLinkClick}
+              onClick={(e) => handleLinkClick(e, link.id)}
               className="block py-2.5 text-sm font-medium text-indigo-100 hover:text-white"
             >
               {link.label}
